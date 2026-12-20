@@ -1,1 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" fill="#050607"/><path fill="#ff641f" d="M88 416V96h190c101 0 158 49 158 137 0 67-36 110-103 126l112 57H323l-99-52h-37v52H88zm99-133h82c45 0 68-17 68-50s-23-50-68-50h-82v100z"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<rect width="512" height="512" fill="#050607"/>
+<text x="256" y="390" text-anchor="middle" fill="#ff641f"
+ font-family="Arial Black,Arial,sans-serif" font-size="420" font-weight="900"
+ font-style="italic" letter-spacing="-34">R</text>
+</svg>
