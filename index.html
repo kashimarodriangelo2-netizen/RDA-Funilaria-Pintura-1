@@ -26,6 +26,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:10px 16px 25p
 .rda-history-meta{color:var(--muted);font-size:12px;margin:4px 0}
 .rda-history-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:9px}
 .rda-history-actions button{width:auto;margin:0;flex:1}
+.rda-backup{margin-top:18px;padding:13px;background:#111317;border:1px solid var(--line);border-radius:10px}.rda-backup h3{margin:0 0 6px;color:var(--yellow);font-size:15px}.rda-backup button{width:100%;margin-top:8px}
 #rdaHistoryList:empty:after{content:'Nenhum orçamento salvo ainda.';display:block;color:var(--muted);padding:12px 2px}
 </style></head>
 <body>
@@ -61,6 +62,14 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:10px 16px 25p
 <p class="note">Pesquise pelo nome ou telefone para consultar os serviços e orçamentos anteriores. Os dados ficam salvos neste aparelho e funcionam offline.</p>
 <div class="field"><label>Buscar cliente por nome ou celular</label><input id="rdaHistorySearch" type="search" placeholder="Digite o nome ou telefone"></div>
 <div id="rdaHistoryList" aria-live="polite"></div>
+<div class="rda-backup">
+ <h3>Backup e transferência</h3>
+ <p class="note">Exporte seus clientes, orçamentos e configurações para um arquivo. Guarde esse arquivo e importe no celular do Richard ou quando trocar de aparelho.</p>
+ <button class="secondary" id="rdaExportBackup" type="button">⬇ Fazer backup dos dados</button>
+ <button class="secondary" id="rdaImportBackup" type="button">⬆ Restaurar / importar backup</button>
+ <input id="rdaBackupFile" type="file" accept="application/json,.json" hidden>
+ <p class="note" id="rdaBackupStatus" aria-live="polite">A importação mescla os orçamentos sem duplicar os que já existem.</p>
+</div>
 </section>
 </main><footer id="appFooter">RDA Funilaria e Pintura · R. Macatuba, 128 · Vila Pompéia · Campinas/SP</footer>
 <script>
@@ -408,6 +417,44 @@ function rdaLoadQuote(id){
 document.getElementById('rdaSaveQuote').onclick=rdaSaveCurrentQuote;
 document.getElementById('rdaHistorySearch').addEventListener('input',rdaRenderHistory);
 rdaRenderHistory();
+
+
+const RDA_BACKUP_VERSION=1;
+function rdaExportBackup(){
+ const payload={app:'RDA Orçamentos',format:'rda-backup',version:RDA_BACKUP_VERSION,exportedAt:new Date().toISOString(),quotes:rdaReadHistory(),settings:shopSettings};
+ const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
+ const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='backup-rda-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);
+ document.getElementById('rdaBackupStatus').textContent='Backup gerado. Encontre o arquivo na pasta Downloads e guarde uma cópia segura.';
+}
+function rdaImportBackupFile(file){
+ if(!file)return;
+ const status=document.getElementById('rdaBackupStatus');
+ const reader=new FileReader();
+ reader.onload=()=>{
+  try{
+   const data=JSON.parse(String(reader.result||''));
+   if(!data||data.format!=='rda-backup'||!Array.isArray(data.quotes)){throw new Error('Arquivo não reconhecido como backup do RDA.');}
+   if(!confirm('Importar '+data.quotes.length+' orçamento(s)? Os registros serão mesclados com os que já estão neste celular.'))return;
+   const current=rdaReadHistory(),ids=new Set(current.map(x=>x.id));
+   let added=0;
+   data.quotes.forEach(q=>{if(q&&q.id&&!ids.has(q.id)){current.push(q);ids.add(q.id);added++;}});
+   rdaWriteHistory(current);
+   if(data.settings&&typeof data.settings==='object'&&!Array.isArray(data.settings)){
+    if(confirm('Deseja também aplicar as configurações da oficina que vieram no backup (nome, endereço e preços)?')){
+     shopSettings={...defaultSettings,...data.settings};localStorage.setItem('rdaShopSettings',JSON.stringify(shopSettings));
+     if(typeof applySettings==='function')applySettings();
+    }
+   }
+   rdaRenderHistory();
+   status.textContent='Importação concluída: '+added+' orçamento(s) novo(s). '+(data.quotes.length-added)+' já existia(m) e não foi(ram) duplicado(s).';
+  }catch(err){status.textContent='Não foi possível importar: '+(err.message||'arquivo inválido');}
+ };
+ reader.onerror=()=>{status.textContent='Erro ao ler o arquivo selecionado.';};
+ reader.readAsText(file);
+}
+document.getElementById('rdaExportBackup').addEventListener('click',rdaExportBackup);
+document.getElementById('rdaImportBackup').addEventListener('click',()=>document.getElementById('rdaBackupFile').click());
+document.getElementById('rdaBackupFile').addEventListener('change',e=>{rdaImportBackupFile(e.target.files&&e.target.files[0]);e.target.value='';});
 
 if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(err=>console.warn('Service worker indisponível',err)));}
 
