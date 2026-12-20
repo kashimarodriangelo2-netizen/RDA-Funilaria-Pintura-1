@@ -232,7 +232,7 @@ async function makeQuoteImage(quoteTimestamp=Date.now()){
  x.fillStyle='#15171b';x.font='bold 28px Arial';x.fillText('DADOS DO ORÇAMENTO',pad,y);y+=48;
  x.fillStyle='#30343c';x.font='25px Arial';
  const vehicle=[val('make'),val('model'),val('year')].filter(z=>z!=='—').join(' ');
- x.fillText('Cliente: '+val('client'),pad,y);y+=38;
+ x.fillText((customerType==='lojista'?'Cliente lojista: ':'Cliente particular: ')+val('client'),pad,y);y+=38;
  x.fillText('Veículo: '+(vehicle||'—')+'  |  '+type+'  |  Cor: '+val('color'),pad,y);y+=38;
  x.fillStyle='#626873';x.font='23px Arial';x.fillText('Data e hora: '+rdaFormatDateTime(quoteTimestamp),pad,y);y+=48;
  round(x,pad,y,W-pad*2,58,12,'#20242b');x.fillStyle='#ff5728';x.font='bold 26px Arial';x.fillText('PEÇAS E SERVIÇOS',pad+22,y+38);y+=75;
