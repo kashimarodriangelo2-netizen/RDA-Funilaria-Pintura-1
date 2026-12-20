@@ -1,6 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-<rect width="512" height="512" fill="#050607"/>
-<text x="256" y="390" text-anchor="middle" fill="#ff641f"
- font-family="Arial Black,Arial,sans-serif" font-size="420" font-weight="900"
- font-style="italic" letter-spacing="-34">R</text>
+  <rect width="512" height="512" fill="#050607"/>
+  <path fill="#ff641f" fill-rule="evenodd" d="
+    M112 416V96h174c88 0 138 47 138 124 0 59-31 99-86 116l99 80H318l-83-72h-26v72H112zm97-154h72c38 0 57-14 57-42s-19-42-57-42h-72v84z"/>
 </svg>
