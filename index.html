@@ -19,6 +19,14 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:10px 16px 25p
 @media(max-width:520px){.grid{grid-template-columns:1fr 1fr}.brand-logo{width:min(190px,44vw);max-height:65px}.brand h1{font-size:13px}.brand small{font-size:10px}.totals{grid-template-columns:1fr 1fr}}
 
 .installbar{max-width:900px;margin:12px auto 0;padding:0 15px}.installbar button{background:var(--yellow);color:#111;border:0;border-radius:10px;padding:11px 14px;font-weight:850;width:100%}
+
+#rdaHistory{margin-top:16px}
+.rda-history-card{background:#111317;border:1px solid var(--line);border-radius:10px;padding:12px;margin:10px 0}
+.rda-history-card strong{color:var(--white)}
+.rda-history-meta{color:var(--muted);font-size:12px;margin:4px 0}
+.rda-history-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:9px}
+.rda-history-actions button{width:auto;margin:0;flex:1}
+#rdaHistoryList:empty:after{content:'Nenhum orçamento salvo ainda.';display:block;color:var(--muted);padding:12px 2px}
 </style></head>
 <body>
 <div class="installbar"><button id="installApp" type="button">＋ Adicionar RDA à tela inicial</button><p class="note" id="installHelp" style="margin:6px 2px 0">Use este botão quando disponível. Se não aparecer a instalação, abra o menu ⋮ do Chrome e toque em “Adicionar à tela inicial” ou “Instalar app”.</p></div>
@@ -45,8 +53,15 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:10px 16px 25p
 <section class="card"><h2>4. Peças adicionadas ao orçamento</h2><div id="selected"><p class="note">Nenhum serviço adicionado ao orçamento.</p></div></section>
 <section class="card"><h2>5. Resumo do orçamento</h2><div class="field" style="margin-bottom:12px"><label for="observations">Observações</label><textarea id="observations" rows="3" style="width:100%;background:#111317;border:1px solid #454a55;border-radius:9px;padding:11px;color:#f5f5f5;font:inherit" placeholder="Escreva aqui alguma informação adicional para o cliente..."></textarea></div><div class="totals"><div class="pricebox"><small>Total</small><strong id="reference">R$ 0,00</strong></div><div class="pricebox rda"><small>Total</small><strong id="rdatotal">R$ 0,00</strong></div></div>
 <div class="grid" style="margin-top:12px"><div class="field"><label>Desconto (R$)</label><input id="discount" type="number" min="0" step="10" value="0"></div><div class="field"><label>Prazo de entrega</label><input id="deadline" placeholder="Ex.: 5 dias úteis"></div><div class="field"><label>Forma de pagamento</label><select id="payment"><option>Pix</option><option>Dinheiro</option><option>Cartão</option><option>Combinar na oficina</option></select></div><div class="field"><label>Validade</label><input id="validity" value="7 dias"></div></div>
-<div class="actions"><button class="secondary" id="clear">Limpar peças</button><button class="secondary" id="copy">Copiar resumo</button></div><button class="primary" id="whatsapp">Enviar orçamento pelo WhatsApp</button>
+<div class="actions"><button class="secondary" id="clear">Limpar peças</button><button class="secondary" id="copy">Copiar resumo</button></div><button class="primary" id="rdaSaveQuote" type="button">Salvar orçamento</button><button class="primary" id="whatsapp">Enviar orçamento pelo WhatsApp</button>
 <p class="note">O Android abrirá o compartilhamento com a imagem do orçamento. Escolha WhatsApp e selecione a conversa do cliente; o número cadastrado fica indicado para conferência.</p></section>
+
+<section class="card" id="rdaHistory">
+<h2>3. Histórico de clientes e orçamentos</h2>
+<p class="note">Pesquise pelo nome ou telefone para consultar os serviços e orçamentos anteriores. Os dados ficam salvos neste aparelho e funcionam offline.</p>
+<div class="field"><label>Buscar cliente por nome ou celular</label><input id="rdaHistorySearch" type="search" placeholder="Digite o nome ou telefone"></div>
+<div id="rdaHistoryList" aria-live="polite"></div>
+</section>
 </main><footer id="appFooter">RDA Funilaria e Pintura · R. Macatuba, 128 · Vila Pompéia · Campinas/SP</footer>
 <script>
 let type='Hatch';const selected=new Map();let pendingPart=null;const defaultSettings={mark:'RDA',name:'FUNILARIA E PINTURA',address:'R. Macatuba, 128 · Vila Pompéia · Campinas/SP',responsible:'',responsiblePhone:'',bodyPrice:500,paintPrice:400};let shopSettings={...defaultSettings};try{shopSettings={...defaultSettings,...JSON.parse(localStorage.getItem('rdaShopSettings')||'{}')}}catch(e){}const money=v=>Number(v||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
@@ -320,6 +335,80 @@ installBtn.addEventListener('click',async()=>{
  if(deferredInstallPrompt){deferredInstallPrompt.prompt();const choice=await deferredInstallPrompt.userChoice;deferredInstallPrompt=null;installHelp.textContent=choice.outcome==='accepted'?'Instalação solicitada. Procure o ícone RDA na tela inicial.':'Você pode instalar depois pelo menu do Chrome.';}
  else {installHelp.textContent='No Chrome: toque em ⋮ no canto superior → “Adicionar à tela inicial” ou “Instalar app” → confirmar. Se a opção não aparecer, este pacote precisa estar publicado em um endereço HTTPS.';}
 });
+
+const RDA_HISTORY_KEY='rdaSavedQuotes_v1';
+function rdaReadHistory(){try{const v=JSON.parse(localStorage.getItem(RDA_HISTORY_KEY)||'[]');return Array.isArray(v)?v:[]}catch(e){return []}}
+function rdaWriteHistory(items){localStorage.setItem(RDA_HISTORY_KEY,JSON.stringify(items))}
+function rdaDigits(v){return String(v||'').replace(/\\D/g,'')}
+function rdaDate(v){try{return new Date(v).toLocaleString('pt-BR')}catch(e){return v||''}}
+function rdaRenderHistory(){
+ const host=document.getElementById('rdaHistoryList');if(!host)return;
+ const q=(document.getElementById('rdaHistorySearch').value||'').trim().toLocaleLowerCase('pt-BR');
+ const digits=rdaDigits(q);
+ const all=rdaReadHistory().sort((a,b)=>b.createdAt-a.createdAt);
+ const found=all.filter(x=>(String(x.client||'').toLocaleLowerCase('pt-BR').includes(q))||(q&&rdaDigits(x.phone).includes(digits)));
+ host.innerHTML='';
+ if(!found.length){const p=document.createElement('p');p.className='note';p.textContent=all.length?'Nenhum orçamento encontrado para essa busca.':'Ainda não há orçamentos salvos.';host.appendChild(p);return;}
+ found.forEach(item=>{
+  const card=document.createElement('div');card.className='rda-history-card';
+  const name=document.createElement('strong');name.textContent=item.client||'Cliente sem nome';card.appendChild(name);
+  const meta=document.createElement('div');meta.className='rda-history-meta';
+  meta.textContent=[item.phone||'Sem telefone',[item.make,item.model,item.year].filter(Boolean).join(' ')].filter(Boolean).join(' · ')+' · '+rdaDate(item.createdAt);card.appendChild(meta);
+  const services=document.createElement('div');services.className='rda-history-meta';
+  services.textContent=(item.items||[]).map(v=>v.part+' — '+v.service).join(' | ')||'Sem serviços';card.appendChild(services);
+  const total=document.createElement('div');total.textContent='Total: '+(item.finalTotal||'R$ 0,00')+(item.responsible?' · Orçado por: '+item.responsible:'');card.appendChild(total);
+  const actions=document.createElement('div');actions.className='rda-history-actions';
+  const load=document.createElement('button');load.type='button';load.className='secondary';load.textContent='Abrir este orçamento';load.onclick=()=>rdaLoadQuote(item.id);
+  const remove=document.createElement('button');remove.type='button';remove.className='secondary';remove.textContent='Excluir';remove.onclick=()=>{if(confirm('Excluir este orçamento do histórico?')){rdaWriteHistory(rdaReadHistory().filter(x=>x.id!==item.id));rdaRenderHistory();}};
+  actions.append(load,remove);card.appendChild(actions);host.appendChild(card);
+ });
+}
+function rdaSaveCurrentQuote(){
+ const client=document.getElementById('client').value.trim();
+ const phone=document.getElementById('phone').value.trim();
+ if(!client&&!phone){alert('Informe pelo menos o nome ou o telefone do cliente antes de salvar.');document.getElementById('client').focus();return;}
+ if(!selected.size){alert('Adicione pelo menos uma peça e um serviço antes de salvar.');return;}
+ const items=[];selected.forEach((v,n)=>items.push({part:n,service:v.service,price:Number(v.price)||0}));
+ const record={
+  id:'rda-'+Date.now()+'-'+Math.random().toString(36).slice(2,8),createdAt:Date.now(),
+  client:client,phone:phone,make:document.getElementById('make').value.trim(),
+  model:document.getElementById('model').value.trim(),year:document.getElementById('year').value.trim(),
+  color:document.getElementById('color').value.trim(),type:type,items:items,
+  discount:Number(document.getElementById('discount').value||0),
+  referenceTotal:document.getElementById('reference').textContent,
+  finalTotal:document.getElementById('rdatotal').textContent,
+  observations:document.getElementById('observations').value,
+  deadline:document.getElementById('deadline').value,
+  payment:document.getElementById('payment').value,
+  validity:document.getElementById('validity').value,
+  responsible:shopSettings.responsible||''
+ };
+ try{const all=rdaReadHistory();all.push(record);rdaWriteHistory(all);rdaRenderHistory();alert('Orçamento salvo neste celular! Você poderá encontrá-lo pelo nome ou telefone do cliente, mesmo sem internet.');}
+ catch(e){alert('Não foi possível salvar. O armazenamento do celular pode estar cheio.');}
+}
+function rdaLoadQuote(id){
+ const item=rdaReadHistory().find(x=>x.id===id);if(!item)return;
+ document.getElementById('client').value=item.client||'';
+ document.getElementById('phone').value=item.phone||'';
+ document.getElementById('make').value=item.make||'';
+ document.getElementById('model').value=item.model||'';
+ document.getElementById('year').value=item.year||'';
+ document.getElementById('color').value=item.color||'';
+ document.getElementById('discount').value=item.discount||0;
+ document.getElementById('observations').value=item.observations||'';
+ document.getElementById('deadline').value=item.deadline||'';
+ document.getElementById('payment').value=item.payment||'Pix';
+ document.getElementById('validity').value=item.validity||'7 dias';
+ type=item.type||'Hatch';
+ document.querySelectorAll('.type').forEach(x=>x.classList.toggle('active',x.dataset.type===type));
+ selected.clear();(item.items||[]).forEach(v=>selected.set(v.part,{service:v.service,price:Number(v.price)||0}));
+ renderAll();window.scrollTo({top:0,behavior:'smooth'});
+ alert('Orçamento anterior carregado. Você pode conferir e alterar os dados antes de fazer um novo orçamento.');
+}
+document.getElementById('rdaSaveQuote').onclick=rdaSaveCurrentQuote;
+document.getElementById('rdaHistorySearch').addEventListener('input',rdaRenderHistory);
+rdaRenderHistory();
+
 if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(err=>console.warn('Service worker indisponível',err)));}
 
 </script></body></html>
