@@ -1,4 +1,4 @@
-const CACHE_NAME = 'rda-orcamentos-v12';
+const CACHE_NAME = 'rda-orcamentos-v13';
 const APP_FILES = [
   './',
   './index.html',
