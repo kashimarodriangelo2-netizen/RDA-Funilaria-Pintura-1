@@ -442,7 +442,7 @@ function rdaImportBackupFile(file){
    if(data.settings&&typeof data.settings==='object'&&!Array.isArray(data.settings)){
     if(confirm('Deseja também aplicar as configurações da oficina que vieram no backup (nome, endereço e preços)?')){
      shopSettings={...defaultSettings,...data.settings};localStorage.setItem('rdaShopSettings',JSON.stringify(shopSettings));
-     if(typeof applySettings==='function')applySettings();
+     if(typeof applyShopSettings==='function')applyShopSettings();
     }
    }
    rdaRenderHistory();
