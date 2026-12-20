@@ -19,6 +19,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:10px 16px 25p
 @media(max-width:520px){.grid{grid-template-columns:1fr 1fr}.brand-logo{width:min(190px,44vw);max-height:65px}.brand h1{font-size:13px}.brand small{font-size:10px}.totals{grid-template-columns:1fr 1fr}}
 
 .installbar{max-width:900px;margin:12px auto 0;padding:0 15px}.installbar button{background:var(--yellow);color:#111;border:0;border-radius:10px;padding:11px 14px;font-weight:850;width:100%}
+@media (display-mode:standalone){.installbar{display:none!important}}
 
 #rdaHistory{margin-top:16px}
 .rda-history-card{background:#111317;border:1px solid var(--line);border-radius:10px;padding:12px;margin:10px 0}
@@ -347,8 +348,24 @@ document.getElementById('clear').onclick=()=>{if(confirm('Remover todas as peça
 renderAll();
 
 let deferredInstallPrompt=null;
+const installBar=document.querySelector('.installbar');
 const installBtn=document.getElementById('installApp');
 const installHelp=document.getElementById('installHelp');
+function rdaIsInstalledMode(){
+ return window.matchMedia('(display-mode: standalone)').matches ||
+  window.matchMedia('(display-mode: fullscreen)').matches ||
+  window.navigator.standalone===true;
+}
+function rdaHideInstallBar(){
+ if(installBar && rdaIsInstalledMode()) installBar.remove();
+}
+rdaHideInstallBar();
+window.addEventListener('pageshow',rdaHideInstallBar);
+window.addEventListener('appinstalled',()=>{if(installBar)installBar.remove();});
+if(window.matchMedia){
+ const rdaDisplayMode=window.matchMedia('(display-mode: standalone)');
+ if(rdaDisplayMode.addEventListener)rdaDisplayMode.addEventListener('change',rdaHideInstallBar);
+}
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstallPrompt=e;installBtn.textContent='＋ Instalar RDA no celular';installHelp.textContent='Toque no botão para instalar o atalho do RDA.';});
 installBtn.addEventListener('click',async()=>{
  if(deferredInstallPrompt){deferredInstallPrompt.prompt();const choice=await deferredInstallPrompt.userChoice;deferredInstallPrompt=null;installHelp.textContent=choice.outcome==='accepted'?'Instalação solicitada. Procure o ícone RDA na tela inicial.':'Você pode instalar depois pelo menu do Chrome.';}
