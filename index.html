@@ -339,7 +339,7 @@ installBtn.addEventListener('click',async()=>{
 const RDA_HISTORY_KEY='rdaSavedQuotes_v1';
 function rdaReadHistory(){try{const v=JSON.parse(localStorage.getItem(RDA_HISTORY_KEY)||'[]');return Array.isArray(v)?v:[]}catch(e){return []}}
 function rdaWriteHistory(items){localStorage.setItem(RDA_HISTORY_KEY,JSON.stringify(items))}
-function rdaDigits(v){return String(v||'').replace(/\\D/g,'')}
+function rdaDigits(v){return String(v||'').replace(/\D/g,'')}
 function rdaDate(v){try{return new Date(v).toLocaleString('pt-BR')}catch(e){return v||''}}
 function rdaRenderHistory(){
  const host=document.getElementById('rdaHistoryList');if(!host)return;
