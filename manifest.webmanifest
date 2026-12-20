@@ -1,6 +1,6 @@
 {
-  "name": "KR Soluções para oficinas",
-  "short_name": "KR Soluções",
+  "name": "RDA Funilaria e Pintura",
+  "short_name": "RDA",
   "start_url": "./",
   "display": "standalone",
   "background_color": "#050607",
@@ -8,7 +8,7 @@
   "lang": "pt-BR",
   "icons": [
     {
-      "src": "./icon.svg?v=9",
+      "src": "./icon.svg?v=10",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any maskable"
