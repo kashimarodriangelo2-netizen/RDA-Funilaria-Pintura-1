@@ -1,6 +1,6 @@
 {
-  "name": "RDA Orçamentos",
-  "short_name": "RDA",
+  "name": "KR Soluções para oficinas",
+  "short_name": "KR Soluções",
   "start_url": "./",
   "display": "standalone",
   "background_color": "#050607",
@@ -8,7 +8,7 @@
   "lang": "pt-BR",
   "icons": [
     {
-      "src": "./icon.svg?v=8",
+      "src": "./icon.svg?v=9",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any maskable"
