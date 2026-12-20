@@ -1,10 +1,9 @@
-const CACHE_NAME = 'rda-orcamentos-v7';
+const CACHE_NAME = 'rda-orcamentos-v8';
 const APP_FILES = [
   './',
   './index.html',
   './manifest.webmanifest',
   './icon.svg',
-  './splash.svg'
 ];
 
 self.addEventListener('install', event => {
