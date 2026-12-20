@@ -3,15 +3,8 @@
   "short_name": "RDA",
   "start_url": "./",
   "display": "standalone",
-  "background_color": "#101114",
-  "theme_color": "#101114",
+  "background_color": "#050607",
+  "theme_color": "#050607",
   "lang": "pt-BR",
-  "icons": [
-    {
-      "src": "./icon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
-      "purpose": "any maskable"
-    }
-  ]
+  "icons": [{"src":"./icon.svg?v=6","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]
 }
