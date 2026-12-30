@@ -223,11 +223,11 @@ async function makeQuoteImage(quoteTimestamp=Date.now()){
  const photoItems=items.filter(([name,v])=>v.photo).map(([name,v])=>({name,src:v.photo}));
  const photoImages=await Promise.all(photoItems.map(item=>new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>resolve({...item,image:im});im.onerror=()=>reject(new Error('Não foi possível carregar uma das fotos das peças.'));im.src=item.src;})));
  const photoRows=Math.ceil(photoImages.length/4),photoSectionHeight=photoImages.length?76+photoRows*190:0;
- const W=1080, pad=64, rowH=92, headerH=245, footerH=300;
+ const W=1080, pad=64, rowH=92, headerH=245, footerH=360;
  const obsText=document.getElementById('observations').value.trim();
  const obsLines=[];if(obsText){let line='';for(const word of obsText.split(/\s+/)){const test=line?line+' '+word:word;if(test.length>68){obsLines.push(line);line=word}else line=test;}if(line)obsLines.push(line);}
  const obsHeight=obsLines.length?76+obsLines.length*32:0;
- const H=860+Math.max(1,items.length)*rowH+photoSectionHeight+obsHeight;
+ const H=960+Math.max(1,items.length)*rowH+photoSectionHeight+obsHeight;
  const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
  const round=(ctx,xx,yy,ww,hh,rr,fill,stroke)=>{ctx.beginPath();ctx.roundRect(xx,yy,ww,hh,rr);ctx.fillStyle=fill;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=2;ctx.stroke()}};
  x.fillStyle='#f4f5f7';x.fillRect(0,0,W,H);
@@ -266,7 +266,7 @@ async function makeQuoteImage(quoteTimestamp=Date.now()){
  x.textAlign='left';x.fillStyle='#606773';x.font='25px Arial';x.fillText('Desconto',pad+26,y+103);x.textAlign='right';x.fillStyle='#17191d';x.font='bold 30px Arial';x.fillText(money(disc),W-pad-26,y+103);
  x.textAlign='left';x.fillStyle='#111';x.font='bold 34px Arial';x.fillText('TOTAL',pad+26,y+174);x.textAlign='right';x.fillStyle='#e94b25';x.font='bold 48px Arial';x.fillText(money(total),W-pad-26,y+178);
  x.textAlign='left';x.fillStyle='#626873';x.font='22px Arial';x.fillText('Prazo: '+val('deadline')+'  |  Pagamento: '+val('payment')+'  |  Validade: '+val('validity'),pad+26,y+230);
- x.fillStyle='#626873';x.font='20px Arial';x.fillText(shopSettings.address,pad+26,y+270);
+ x.fillStyle='#626873';x.font='20px Arial';const addressText=shopSettings.address||'';const addressMaxWidth=W-pad*2-52;const addressLines=[];let addressLine='';for(const word of addressText.split(/\\s+/)){const test=addressLine?addressLine+' '+word:word;if(addressLine&&x.measureText(test).width>addressMaxWidth){addressLines.push(addressLine);addressLine=word;}else{addressLine=test;}}if(addressLine)addressLines.push(addressLine);addressLines.forEach((line,i)=>x.fillText(line,pad+26,y+258+i*26));
  return await new Promise(resolve=>c.toBlob(resolve,'image/png'));
 }
 function applyShopSettings(){document.getElementById('brandMark').textContent=shopSettings.mark||'RDA';document.getElementById('brandTitle').textContent=shopSettings.name||'FUNILARIA E PINTURA';document.getElementById('appFooter').textContent=(shopSettings.mark||'RDA')+' '+(shopSettings.name||'')+' · '+(shopSettings.address||'');}
