@@ -25,6 +25,7 @@ class MainActivity:Activity(){
  private val values=listOf(0,-1,-15,-30,1,2,3,4,5,6,12,24,-999)
  private var customHours=12
  override fun onCreate(savedInstanceState:Bundle?){super.onCreate(savedInstanceState);window.statusBarColor=Color.BLACK;window.navigationBarColor=Color.BLACK;channel();if(Build.VERSION.SDK_INT>=33&&checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)!=0)requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS),10);ui();refresh()}
+ override fun onResume(){super.onResume();if(::list.isInitialized){val am=getSystemService(AlarmManager::class.java);if(Build.VERSION.SDK_INT<31||am.canScheduleExactAlarms())events().forEach{if(it.lead!=0)schedule(it)}}}
  private fun ui(){
   val root=LinearLayout(this).apply{orientation=1;setBackgroundColor(Color.rgb(16,17,20))}
   val header=LinearLayout(this).apply{orientation=1;gravity=Gravity.CENTER;padding(10);setBackgroundColor(Color.rgb(5,6,7))}
