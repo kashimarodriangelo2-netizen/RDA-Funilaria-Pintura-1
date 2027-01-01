@@ -57,7 +57,7 @@ class MainActivity:Activity(){
  }
  private fun save(){
   val t=title.text.toString().trim();if(t.isEmpty()){Toast.makeText(this,"Escreva o compromisso.",Toast.LENGTH_SHORT).show();return}
-  val pos=lead.selectedItemPosition;val raw=values[pos];val hours=when(raw){-999->customHours;-1->-1;-15->-1;-30->-1;else->raw}
+  val pos=lead.selectedItemPosition;val raw=values[pos];val hours=when(raw){-999->customHours;-1->-1;-15->-15;-30->-30;else->raw}
   val minutesBefore=when(raw){-15->15;-30->30;else->0}
   val h=if(Build.VERSION.SDK_INT>=23)clock.hour else clock.currentHour;val m=if(Build.VERSION.SDK_INT>=23)clock.minute else clock.currentMinute
   val id=editing?:System.currentTimeMillis();val ev=Event(id,day,h,m,t,note.text.toString(),if(minutesBefore>0)-minutesBefore else hours)
