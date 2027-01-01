@@ -61,7 +61,7 @@ class MainActivity:Activity(){
   val minutesBefore=when(raw){-15->15;-30->30;else->0}
   val h=if(Build.VERSION.SDK_INT>=23)clock.hour else clock.currentHour;val m=if(Build.VERSION.SDK_INT>=23)clock.minute else clock.currentMinute
   val id=editing?:System.currentTimeMillis();val ev=Event(id,day,h,m,t,note.text.toString(),if(minutesBefore>0)-minutesBefore else hours)
-  val all=events().filterNot{it.id==id}.toMutableList();all.add(ev);store(all);schedule(ev);editing=null;title.setText("");note.setText("");refresh();Toast.makeText(this,"Salvo neste celular.",Toast.LENGTH_SHORT).show()
+  val all=events().filterNot{it.id==id}.toMutableList();all.add(ev);store(all);if(ev.lead==0)cancel(ev.id) else schedule(ev);editing=null;title.setText("");note.setText("");refresh();Toast.makeText(this,"Salvo neste celular.",Toast.LENGTH_SHORT).show()
  }
  private fun schedule(e:Event){
   val base=at(e.day,e.hour,e.minute);val whenAt=when{e.lead==-1->base;e.lead< -1->base+e.lead.toLong()*60000L;else->base-e.lead.toLong()*3600000L}
