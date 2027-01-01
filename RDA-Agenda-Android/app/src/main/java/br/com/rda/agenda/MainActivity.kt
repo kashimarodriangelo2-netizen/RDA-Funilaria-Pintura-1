@@ -28,8 +28,9 @@ class MainActivity:Activity(){
  private fun ui(){
   val root=LinearLayout(this).apply{orientation=1;setBackgroundColor(Color.rgb(16,17,20))}
   val header=LinearLayout(this).apply{orientation=1;gravity=Gravity.CENTER;padding(10);setBackgroundColor(Color.rgb(5,6,7))}
-  header.addView(TextView(this).apply{text="RDA";textSize=38f;setTextColor(Color.rgb(255,87,40));typeface=Typeface.DEFAULT_BOLD;gravity=Gravity.CENTER})
-  header.addView(TextView(this).apply{text="FUNILARIA E PINTURA  •  AGENDA";textSize=12f;setTextColor(Color.WHITE);gravity=Gravity.CENTER})
+  val logo=ImageView(this).apply{try{val bytes=assets.open("rda-logo.jpg.b64").bufferedReader().use{it.readText()};val raw=android.util.Base64.decode(bytes,android.util.Base64.DEFAULT);setImageBitmap(android.graphics.BitmapFactory.decodeByteArray(raw,0,raw.size))}catch(_:Exception){};adjustViewBounds=true;scaleType=ImageView.ScaleType.FIT_CENTER}
+  header.addView(logo,LinearLayout.LayoutParams(230,110))
+  header.addView(TextView(this).apply{text="AGENDA DE COMPROMISSOS";textSize=12f;setTextColor(Color.WHITE);gravity=Gravity.CENTER})
   root.addView(header)
   val scroll=ScrollView(this);val body=LinearLayout(this).apply{orientation=1;padding(14)}
   dayText=txt("",18,Color.rgb(255,87,40),true);body.addView(panel(dayText))
@@ -62,7 +63,7 @@ class MainActivity:Activity(){
   val all=events().filterNot{it.id==id}.toMutableList();all.add(ev);store(all);schedule(ev);editing=null;title.setText("");note.setText("");refresh();Toast.makeText(this,"Salvo neste celular.",Toast.LENGTH_SHORT).show()
  }
  private fun schedule(e:Event){
-  val whenAt=at(e.day,e.hour,e.minute)-(if(e.lead<0)-e.lead.toLong()*60000L else e.lead.toLong()*3600000L)
+  val base=at(e.day,e.hour,e.minute);val whenAt=when{e.lead==-1->base;e.lead< -1->base+e.lead.toLong()*60000L;else->base-e.lead.toLong()*3600000L}
   if(e.lead==0)return
   if(whenAt<=System.currentTimeMillis()){Toast.makeText(this,"O horário do lembrete já passou.",Toast.LENGTH_LONG).show();return}
   val am=getSystemService(AlarmManager::class.java)
@@ -75,7 +76,7 @@ class MainActivity:Activity(){
   val box=LinearLayout(this).apply{orientation=1;padding(12);background=shape(Color.rgb(27,29,34))}
   box.addView(txt(String.format(Locale("pt","BR"),"%02d:%02d  •  %s",e.hour,e.minute,e.title),15,Color.WHITE,true))
   if(e.note.isNotBlank())box.addView(txt(e.note,13,Color.LTGRAY,false))
-  box.addView(txt(if(e.lead==0)"Sem alarme" else if(e.lead<0)"Alarme: "+(-e.lead)+" minutos antes" else "Alarme: "+e.lead+" hora(s) antes",12,Color.rgb(255,160,90),false))
+  box.addView(txt(if(e.lead==0)"Sem alarme" else if(e.lead==-1)"Alarme: na hora" else if(e.lead<0)"Alarme: "+(-e.lead)+" minutos antes" else "Alarme: "+e.lead+" hora(s) antes",12,Color.rgb(255,160,90),false))
   val row=LinearLayout(this).apply{orientation=0}
   row.addView(Button(this@MainActivity).apply{text="EDITAR";setOnClickListener{editing=e.id;title.setText(e.title);note.setText(e.note);if(Build.VERSION.SDK_INT>=23){clock.hour=e.hour;clock.minute=e.minute};val idx=values.indexOf(e.lead).let{if(it<0)10 else it};lead.setSelection(idx)}},LinearLayout.LayoutParams(0,-2,1f))
   row.addView(Button(this@MainActivity).apply{text="APAGAR";setOnClickListener{cancel(e.id);store(events().filterNot{it.id==e.id});refresh()}},LinearLayout.LayoutParams(0,-2,1f));box.addView(row)
