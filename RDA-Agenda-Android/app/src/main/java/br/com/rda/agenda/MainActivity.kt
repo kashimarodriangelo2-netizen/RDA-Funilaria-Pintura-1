@@ -40,7 +40,7 @@ class MainActivity:Activity(){
   val form=LinearLayout(this).apply{orientation=1;padding(14);background=shape(Color.rgb(27,29,34))}
   form.addView(txt("ANOTAR COMPROMISSO",16,Color.rgb(255,87,40),true))
   form.addView(txt("Compromisso",12,Color.LTGRAY,false))
-  title=EditText(this).apply{hint="Ex.: reunião com fornecedor";setTextColor(Color.WHITE);setHintTextColor(Color.GRAY);singleLine=true;background=shape(Color.rgb(16,17,20))}
+  title=EditText(this).apply{hint="Ex.: reunião com fornecedor";setTextColor(Color.WHITE);setHintTextColor(Color.GRAY);setSingleLine(true);background=shape(Color.rgb(16,17,20))}
   form.addView(title)
   form.addView(txt("Detalhes (opcional)",12,Color.LTGRAY,false))
   note=EditText(this).apply{hint="Escreva como em um bloco de anotações...";setTextColor(Color.WHITE);setHintTextColor(Color.GRAY);minLines=2;gravity=Gravity.TOP;background=shape(Color.rgb(16,17,20))}
